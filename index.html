@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'" />
+  <title>MAGPIE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <div class="brand-name">MAGPIE</div>
+            <div class="brand-sub">Local · Private</div>
+          </div>
+        </div>
+        <button id="settingsBtn" class="icon-btn" title="Settings">⚙︎</button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="newInvoiceBtn" class="primary-btn">＋ New Invoice</button>
+        <button id="newQuoteBtn" class="secondary-btn">＋ New Quote</button>
+      </div>
+
+      <div class="sidebar-filter">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="invoice">Invoices</button>
+        <button class="filter-pill" data-filter="quote">Quotes</button>
+      </div>
+
+      <div id="docList" class="doc-list"></div>
+    </aside>
+
+    <!-- Main editor -->
+    <main class="editor-shell">
+      <div class="editor-toolbar">
+        <div class="toolbar-left">
+          <span id="docTypePill" class="doc-type-pill">Invoice</span>
+          <span id="docNumberLabel" class="doc-meta"></span>
+          <span id="savedHint" class="saved-hint"></span>
+        </div>
+        <div class="toolbar-right">
+          <button id="markPaidBtn" class="ghost-btn">Mark Paid</button>
+          <button id="duplicateBtn" class="ghost-btn">Duplicate</button>
+          <button id="deleteBtn" class="ghost-btn danger">Delete</button>
+          <button id="exportBtn" class="primary-btn">⤓ Export PDF</button>
+        </div>
+      </div>
+
+      <div class="editor-scroll">
+        <div class="paper" id="paper">
+          <!-- Header -->
+          <div class="paper-header">
+            <div class="logo-slot">
+              <div id="logoBox" class="logo-box">
+                <img id="logoImg" alt="Logo" />
+                <div id="logoPlaceholder" class="logo-placeholder">＋ Add logo</div>
+              </div>
+              <button id="removeLogoBtn" class="link-btn hidden">Remove</button>
+            </div>
+            <div class="title-block">
+              <h1 id="docTitle" class="doc-title">INVOICE</h1>
+              <div class="doc-meta-grid">
+                <label>#<input id="docNumber" type="text" class="bare-input" /></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parties -->
+          <div class="parties">
+            <div class="party">
+              <div class="party-label">From</div>
+              <textarea id="fromField" class="bare-textarea" rows="5" placeholder="Your business&#10;Address&#10;Email"></textarea>
+            </div>
+            <div class="party">
+              <div class="party-label-row">
+                <div class="party-label">Bill To</div>
+                <select id="clientPicker" class="client-picker">
+                  <option value="">— pick saved client —</option>
+                </select>
+              </div>
+              <textarea id="toField" class="bare-textarea" rows="5" placeholder="Client name&#10;Address&#10;Email"></textarea>
+              <button id="saveClientBtn" class="link-btn">Save as client</button>
+            </div>
+            <div class="party meta-col">
+              <div class="meta-row"><span>Date</span><input id="docDate" type="date" class="bare-input small" /></div>
+              <div class="meta-row" id="dueRow"><span>Due Date</span><input id="docDueDate" type="date" class="bare-input small" /></div>
+              <div class="meta-row"><span>PO Number</span><input id="docPO" type="text" class="bare-input small" placeholder="—" /></div>
+            </div>
+          </div>
+
+          <!-- Items -->
+          <div class="items-wrap">
+            <div class="items-head">
+              <div class="col-desc">Description</div>
+              <div class="col-qty">Qty</div>
+              <div class="col-rate">Rate</div>
+              <div class="col-amt">Amount</div>
+              <div class="col-del"></div>
+            </div>
+            <div id="itemRows"></div>
+            <button id="addItemBtn" class="add-row-btn">＋ Add line item</button>
+          </div>
+
+          <!-- Totals + notes -->
+          <div class="bottom-grid">
+            <div class="notes-col">
+              <label class="field-label">Notes</label>
+              <textarea id="notesField" class="bare-textarea" rows="3" placeholder="Thank you for your business."></textarea>
+              <label class="field-label">Terms</label>
+              <textarea id="termsField" class="bare-textarea" rows="2" placeholder="Payment is due within 14 days."></textarea>
+            </div>
+
+            <div class="totals-col">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <span id="subtotalVal" class="mono">$0.00</span>
+              </div>
+
+              <div class="total-row adjustable">
+                <span>
+                  <span class="adj-label">Discount</span>
+                  <input id="discountVal" type="number" step="0.01" class="bare-input adj-input" value="0" />
+                  <select id="discountMode" class="adj-mode">
+                    <option value="percent">%</option>
+                    <option value="flat">flat</option>
+                  </select>
+                </span>
+                <span id="discountTotal" class="mono">−$0.00</span>
+              </div>
+
+              <div class="total-row adjustable">
+                <span>
+                  <span class="adj-label">Tax</span>
+                  <input id="taxVal" type="number" step="0.01" class="bare-input adj-input" value="0" />
+                  <select id="taxMode" class="adj-mode">
+                    <option value="percent">%</option>
+                    <option value="flat">flat</option>
+                  </select>
+                </span>
+                <span id="taxTotal" class="mono">$0.00</span>
+              </div>
+
+              <div class="total-row adjustable">
+                <span>
+                  <span class="adj-label">Shipping</span>
+                  <input id="shippingVal" type="number" step="0.01" class="bare-input adj-input" value="0" />
+                </span>
+                <span id="shippingTotal" class="mono">$0.00</span>
+              </div>
+
+              <div class="total-row total-grand">
+                <span>Total</span>
+                <span id="grandTotal" class="mono">$0.00</span>
+              </div>
+
+              <div class="total-row adjustable paid-row">
+                <span>
+                  <span class="adj-label">Amount Paid</span>
+                  <input id="paidVal" type="number" step="0.01" class="bare-input adj-input" value="0" />
+                </span>
+                <span id="paidTotal" class="mono">$0.00</span>
+              </div>
+
+              <div class="total-row total-due">
+                <span id="dueLabel">Balance Due</span>
+                <span>
+                  <select id="currencySel" class="currency-sel">
+                    <option value="GBP">GBP</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="CAD">CAD</option>
+                    <option value="AUD">AUD</option>
+                    <option value="JPY">JPY</option>
+                  </select>
+                  <span id="balanceDue" class="mono">$0.00</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <section>
+          <h3>Your business (default "From")</h3>
+          <div class="field-grid">
+            <label>Name<input id="bizName" type="text" /></label>
+            <label>Email<input id="bizEmail" type="email" /></label>
+            <label>Phone<input id="bizPhone" type="text" /></label>
+            <label>Website<input id="bizWeb" type="text" /></label>
+            <label class="full">Address<textarea id="bizAddress" rows="3"></textarea></label>
+          </div>
+        </section>
+
+        <section>
+          <h3>Saved clients</h3>
+          <div id="clientsList" class="clients-list"></div>
+          <div class="client-add-row">
+            <input id="newClientName" type="text" placeholder="Name" />
+            <input id="newClientEmail" type="email" placeholder="Email" />
+            <button id="addClientBtn" class="secondary-btn">Add client</button>
+          </div>
+          <textarea id="newClientAddress" rows="2" placeholder="Address (one client at a time)"></textarea>
+        </section>
+      </div>
+
+      <div class="modal-foot">
+        <button id="saveSettingsBtn" class="primary-btn">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
