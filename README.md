@@ -4,6 +4,8 @@
 <p align="center"><b>Beautiful invoices and quotes, kept on your Mac.</b></p>
 <p align="center">Free · Open source (MIT) · macOS</p>
 
+<p align="center"><img src="brand/screenshot.png" width="760" alt="Screenshot"></p>
+
 Magpie is a small invoicing app for people who send a handful of invoices a month and don't need an accounting suite. Make a quote, turn it into an invoice, export a clean PDF, and mark it paid. Everything is stored locally.
 
 ## Who it's for
